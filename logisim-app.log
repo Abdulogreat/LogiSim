@@ -1,0 +1,22 @@
+nohup: ignoring input
+Dec 02, 2025 1:06:34 AM org.flywaydb.core.internal.license.VersionPrinter printVersionOnly
+INFO: Flyway Community Edition 9.22.0 by Redgate
+Dec 02, 2025 1:06:34 AM org.flywaydb.core.internal.license.VersionPrinter printVersion
+INFO: See release notes here: https://rd.gt/416ObMi
+Dec 02, 2025 1:06:34 AM org.flywaydb.core.internal.license.VersionPrinter printVersion
+INFO: 
+Dec 02, 2025 1:06:34 AM org.flywaydb.core.internal.scanner.filesystem.FileSystemScanner scanForResources
+SEVERE: Skipping filesystem location: sql (not found)
+Dec 02, 2025 1:06:35 AM org.flywaydb.core.FlywayExecutor execute
+INFO: Database: jdbc:postgresql://localhost:55432/logisimdb (PostgreSQL 15.15)
+Dec 02, 2025 1:06:35 AM org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory allAppliedMigrations
+INFO: Schema history table "public"."flyway_schema_history" does not exist yet
+Dec 02, 2025 1:06:35 AM org.flywaydb.core.internal.command.DbValidate validate
+INFO: Successfully validated 0 migrations (execution time 00:00.050s)
+Dec 02, 2025 1:06:35 AM org.flywaydb.core.internal.command.DbValidate validate
+WARNING: No migrations found. Are your locations set up correctly?
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#noProviders for further details.
+Loaded circuit 'cir1' components=8 wires=7
+Loaded circuit 'cir2' components=0 wires=0
