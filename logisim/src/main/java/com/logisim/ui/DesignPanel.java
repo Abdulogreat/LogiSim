@@ -1,8 +1,6 @@
 package com.logisim.ui;
 
 import com.logisim.model.*;
-import com.logisim.persistence.CircuitJsonConverter;
-import com.logisim.simulation.Simulator;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -12,7 +10,6 @@ import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.util.List;
 
 public class DesignPanel extends JPanel {
     private CircuitData data;
@@ -194,9 +191,24 @@ public class DesignPanel extends JPanel {
             Position p = c.getPosition();
             int w = 80, h = 40;
             g2.setColor(Color.LIGHT_GRAY);
-            g2.fillRect(p.getX(), p.getY(), w, h);
+            
+            // Draw gate shape based on type
+            if (c instanceof AndGate) {
+                drawAndGate(g2, p.getX(), p.getY(), w, h);
+            } else if (c instanceof OrGate) {
+                drawOrGate(g2, p.getX(), p.getY(), w, h);
+            } else if (c instanceof NotGate) {
+                drawNotGate(g2, p.getX(), p.getY(), w, h);
+            } else if (c instanceof XorGate) {
+                drawXorGate(g2, p.getX(), p.getY(), w, h);
+            } else {
+                // Default rectangle for other components
+                g2.fillRect(p.getX(), p.getY(), w, h);
+                g2.setColor(Color.BLACK);
+                g2.drawRect(p.getX(), p.getY(), w, h);
+            }
+            
             g2.setColor(Color.BLACK);
-            g2.drawRect(p.getX(), p.getY(), w, h);
             g2.drawString(c.getName(), p.getX()+10, p.getY()+20);
             // draw input pins on the left side
             int inCount = c.getInputCount();
@@ -302,6 +314,77 @@ public class DesignPanel extends JPanel {
     }
 
     public CircuitData getCircuitData() { return data; }
+
+    // Draw AND gate shape
+    private void drawAndGate(Graphics2D g2, int x, int y, int w, int h) {
+        // Draw the AND gate: rectangle on left + semicircle on right
+        g2.setColor(Color.LIGHT_GRAY);
+        g2.fillRect(x, y, w / 2, h);
+        
+        // Draw arc for right side
+        g2.fillArc(x + w / 2 - 10, y, 20, h, -90, 180);
+        
+        g2.setColor(Color.BLACK);
+        g2.drawRect(x, y, w / 2, h);
+        g2.drawArc(x + w / 2 - 10, y, 20, h, -90, 180);
+    }
+
+    // Draw OR gate shape
+    private void drawOrGate(Graphics2D g2, int x, int y, int w, int h) {
+        // Draw the OR gate: curved left side + pointed right side
+        g2.setColor(Color.LIGHT_GRAY);
+        
+        // Create path for OR gate
+        java.awt.geom.Path2D.Float path = new java.awt.geom.Path2D.Float();
+        path.moveTo(x + 10, y);
+        path.lineTo(x + w - 15, y);
+        path.quadTo(x + w, y + h / 2, x + w - 15, y + h);
+        path.lineTo(x + 10, y + h);
+        path.quadTo(x, y + h / 2, x + 10, y);
+        path.closePath();
+        
+        g2.fill(path);
+        g2.setColor(Color.BLACK);
+        g2.draw(path);
+    }
+
+    // Draw NOT gate shape (triangle with bubble)
+    private void drawNotGate(Graphics2D g2, int x, int y, int w, int h) {
+        g2.setColor(Color.LIGHT_GRAY);
+        
+        // Triangle pointing right
+        int[] xPoints = {x, x, x + w - 8};
+        int[] yPoints = {y, y + h, y + h / 2};
+        g2.fillPolygon(xPoints, yPoints, 3);
+        
+        g2.setColor(Color.BLACK);
+        g2.drawPolygon(xPoints, yPoints, 3);
+        
+        // Bubble on output
+        g2.fillOval(x + w - 8, y + h / 2 - 4, 8, 8);
+        g2.drawOval(x + w - 8, y + h / 2 - 4, 8, 8);
+    }
+
+    // Draw XOR gate shape
+    private void drawXorGate(Graphics2D g2, int x, int y, int w, int h) {
+        g2.setColor(Color.LIGHT_GRAY);
+        
+        // Create path for XOR gate (like OR but with extra curve on left)
+        java.awt.geom.Path2D.Float path = new java.awt.geom.Path2D.Float();
+        path.moveTo(x + 15, y);
+        path.lineTo(x + w - 15, y);
+        path.quadTo(x + w, y + h / 2, x + w - 15, y + h);
+        path.lineTo(x + 15, y + h);
+        path.quadTo(x + 5, y + h / 2, x + 15, y);
+        path.closePath();
+        
+        g2.fill(path);
+        g2.setColor(Color.BLACK);
+        g2.draw(path);
+        
+        // Draw extra line on input side to distinguish XOR
+        g2.drawArc(x, y - 5, 20, h + 10, -90, 180);
+    }
 
     public interface CircuitSelectionListener {
         void onSelect(com.logisim.model.Component c);
